@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI be My — Agentur Souveräner Agenten (DEMO)</title>
+  <style>
+    :root {
+      --bg-base: #060b19;
+      --bg-surface: #0b132b;
+      --bg-card: #111c3d;
+      --bg-card-hover: #17254f;
+      --border-subtle: #1e3163;
+      --border-strong: #2d4a94;
+      --cobalt-primary: #3b82f6;
+      --cobalt-glow: rgba(59, 130, 246, 0.25);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --status-active: #10b981;
+      --status-active-bg: rgba(16, 185, 129, 0.14);
+      --status-standby: #f59e0b;
+      --status-standby-bg: rgba(245, 158, 11, 0.14);
+      --status-empty: #ef4444;
+      --status-empty-bg: rgba(239, 68, 68, 0.12);
+      --status-exec: #38bdf8;
+      --status-exec-bg: rgba(56, 189, 248, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP DEMO BANNER */
+    .demo-banner {
+      background: linear-gradient(90deg, #0f1f4b 0%, #1d3a8a 50%, #0f1f4b 100%);
+      border-bottom: 1px solid var(--cobalt-primary);
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #e0e7ff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .demo-badge {
+      display: inline-block;
+      background: var(--cobalt-primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 8px;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+
+    /* HEADER */
+    header {
+      padding: 20px 16px 12px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      .brand-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff;
+      box-shadow: 0 0 18px var(--cobalt-glow);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .arch-note {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      max-width: 440px;
+    }
+
+    .arch-note strong {
+      color: #93c5fd;
+    }
+
+    /* NAVIGATION TABS */
+    nav {
+      max-width: 1120px;
+      width: 100%;
+      margin: 8px auto 0;
+      padding: 0 16px;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--bg-surface);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    @media (min-width: 640px) {
+      .tab-bar {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: #fff;
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .tab-count {
+      font-size: 0.72rem;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* MAIN CONTENT */
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 16px auto 40px;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .view-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    @media (min-width: 640px) {
+      .panel-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .panel-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    /* LEGEND & FILTERS */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.green { background: var(--status-active); box-shadow: 0 0 8px var(--status-active); }
+    .dot.yellow { background: var(--status-standby); }
+    .dot.red { background: var(--status-empty); }
+
+    /* VIEW 1: FLEET MATRIX (30 SLOTS) */
+    .fleet-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .fleet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .fleet-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 840px) {
+      .fleet-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    @media (min-width: 1040px) {
+      .fleet-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .slot-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 112px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      position: relative;
+    }
+
+    .slot-card:hover {
+      transform: translateY(-2px);
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .slot-card.state-active {
+      border-left: 3px solid var(--status-active);
+    }
+
+    .slot-card.state-standby {
+      border-left: 3px solid var(--status-standby);
+    }
+
+    .slot-card.state-empty {
+      background: rgba(11, 19, 43, 0.65);
+      border: 1px dashed rgba(239, 68, 68, 0.35);
+      cursor: default;
+    }
+
+    .slot-card.state-empty:hover {
+      transform: none;
+      background: rgba(11, 19, 43, 0.65);
+    }
+
+    .slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .slot-num {
+      font-size: 0.72rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text-dim);
+    }
+
+    .status-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .pill-active {
+      background: var(--status-active-bg);
+      color: var(--status-active);
+    }
+
+    .pill-standby {
+      background: var(--status-standby-bg);
+      color: var(--status-standby);
+    }
+
+    .pill-empty {
+      background: var(--status-empty-bg);
+      color: var(--status-empty);
+    }
+
+    .agent-id {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #fff;
+    }
+
+    .agent-role {
+      font-size: 0.78rem;
+      color: #93c5fd;
+      margin-top: 2px;
+    }
+
+    .agent-task {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      color: var(--status-empty);
+      gap: 4px;
+    }
+
+    .empty-x {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .empty-label {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    /* AGENT INSPECTOR DRAWER / BOX */
+    .inspector-box {
+      margin-top: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .inspector-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .inspector-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+
+    .inspector-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* FILTER BAR FOR QUEUE & IDEAS */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .filter-chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--cobalt-primary);
+      border-color: var(--cobalt-primary);
+      color: #fff;
+    }
+
+    /* VIEW 2: COMMAND QUEUE */
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cmd-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 720px) {
+      .cmd-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .cmd-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cmd-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cmd-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .cmd-agent {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .cmd-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .cmd-detail {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .cmd-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .cmd-time {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .badge-status {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .st-pending { background: var(--status-standby-bg); color: var(--status-standby); border: 1px solid rgba(245,158,11,0.3); }
+    .st-executing { background: var(--status-exec-bg); color: var(--status-exec); border: 1px solid rgba(56,189,248,0.3); }
+    .st-done { background: var(--status-active-bg); color: var(--status-active); border: 1px solid rgba(16,185,129,0.3); }
+    .st-failed { background: var(--status-empty-bg); color: var(--status-empty); border: 1px solid rgba(239,68,68,0.3); }
+
+    /* VIEW 3: IDEA BANK */
+    .ideas-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .ideas-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .idea-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .idea-badges {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .prio-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .prio-p1 { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .prio-p2 { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .prio-p3 { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+
+    .idea-status {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .idea-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .idea-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .idea-footer {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* VIEW 4: COMPLIANCE TWIN */
+    .thesis-callout {
+      background: linear-gradient(135deg, rgba(29, 78, 216, 0.2), rgba(15, 23, 42, 0.9));
+      border: 1px solid var(--cobalt-primary);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .thesis-callout {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .thesis-metric {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      padding: 6px 12px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .thesis-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .compliance-cols {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .compliance-cols {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .comp-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .comp-box h3 {
+      font-size: 0.98rem;
+      margin-bottom: 12px;
+      color: #93c5fd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .check-text {
+      font-size: 0.83rem;
+      color: var(--text-main);
+    }
+
+    .check-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .check-state {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .cs-ready { background: var(--status-active-bg); color: var(--status-active); }
+    .cs-draft { background: var(--status-standby-bg); color: var(--status-standby); }
+    .cs-pending { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      padding: 16px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    footer p + p {
+      margin-top: 4px;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- REQUIRED TOP BANNER -->
+  <div class="demo-banner" role="banner">
+    <span class="demo-badge">Offline-Vorschau</span>
+    DEMO — Beispieldaten, kein Login, keine echten Daten | AI be My, Agentur Souveräner Agenten
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand-row">
+      <div class="brand-title">
+        <div class="logo-mark" aria-hidden="true">AI</div>
+        <div>
+          <h1>AI be My</h1>
+          <div class="subtitle">Agentur Souveräner Agenten — Betriebskonsole (Demo-Modus)</div>
+        </div>
+      </div>
+      <div class="arch-note">
+        <strong>Systemarchitektur:</strong> AI be My verfügt über ein eigenes Backend, eine Aufgabenwarteschlange und eine souveräne Datenbank. Diese HTML-Ansicht ist lediglich eine statische Offline-Vorschau mit <code>DEMO_</code>-Daten — ohne API-Verbindung und ohne Authentifizierung.
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION -->
+  <nav aria-label="Systemansichten">
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="fleet">
+        Fleet <span class="tab-count">17/30</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="queue">
+        Befehlswarteschlange <span class="tab-count">8</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="ideas">
+        Ideendatenbank <span class="tab-count">6</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="compliance">
+        Compliance Twin
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN WORKSPACE -->
+  <main>
+
+    <!-- 1. FLEET VIEW -->
+    <section id="view-fleet" class="view-panel active" aria-labelledby="tab-fleet">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Flottenmatrix (30 Slots)</h2>
+          <p class="panel-desc">Klicken Sie auf einen aktiven oder wartenden Agenten (DEMO_1 – DEMO_17), um den Slot-Kontext anzuzeigen.</p>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><span class="dot green"></span> Agent im Gespräch</div>
+          <div class="legend-item"><span class="dot yellow"></span> Standby</div>
+          <div class="legend-item"><span class="dot red"></span> Freier Slot (X)</div>
+        </div>
+      </div>
+
+      <div class="fleet-summary">
+        <div class="stat-box">
+          <div class="stat-val" style="color: var(--status-active);" id="count-active">0</div>
+          <div class="stat-label">Aktives Gespräch</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color: var(--status-standby);" id="count-standby">0</div>
+          <div class="stat-label">Standby-Modus</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color: var(--status-empty);" id="count-empty">0</div>
+          <div class="stat-label">Freie Slots</div>
+        </div>
+      </div>
+
+      <div class="fleet-grid" id="fleet-grid"></div>
+
+      <div class="inspector-box" id="agent-inspector" aria-live="polite">
+        <div class="inspector-header">
+          <span class="inspector-title" id="insp-title">DEMO_1 — Flottenmanager</span>
+          <span class="status-pill pill-active" id="insp-status">Aktives Gespräch</span>
+        </div>
+        <div class="inspector-meta" id="insp-desc">
+          Koordination der Slot-Zuweisung 01–30 sowie Lastverteilung der Befehlswarteschlange zwischen den DEMO_-Knoten.
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COMMAND QUEUE VIEW -->
+    <section id="view-queue" class="view-panel" aria-labelledby="tab-queue">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Befehlswarteschlange (DEMO_)</h2>
+          <p class="panel-desc">Beispielhafter Aufgabenstrom, der asynchron vom AI be My-Backend verarbeitet wird.</p>
+        </div>
+      </div>
+
+      <div class="filter-row" id="queue-filters">
+        <button class="filter-chip active" data-filter="all">Alle (8)</button>
+        <button class="filter-chip" data-filter="executing">executing</button>
+        <button class="filter-chip" data-filter="pending">pending</button>
+        <button class="filter-chip" data-filter="done">done</button>
+        <button class="filter-chip" data-filter="failed">failed</button>
+      </div>
+
+      <div class="queue-list" id="queue-list"></div>
+    </section>
+
+    <!-- 3. IDEA BANK VIEW -->
+    <section id="view-ideas" class="view-panel" aria-labelledby="tab-ideas">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Ideendatenbank (DEMO_)</h2>
+          <p class="panel-desc">Produkt- und Betriebsinitiativen, gesammelt von den Agenten Recherche und Lead-Jäger.</p>
+        </div>
+      </div>
+
+      <div class="filter-row" id="idea-filters">
+        <button class="filter-chip active" data-prio="all">Alle Prioritäten</button>
+        <button class="filter-chip" data-prio="P1">Priorität P1</button>
+        <button class="filter-chip" data-prio="P2">Priorität P2</button>
+        <button class="filter-chip" data-prio="P3">Priorität P3</button>
+      </div>
+
+      <div class="ideas-grid" id="ideas-grid"></div>
+    </section>
+
+    <!-- 4. COMPLIANCE TWIN VIEW -->
+    <section id="view-compliance" class="view-panel" aria-labelledby="tab-compliance">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Compliance Twin — EU AI Act / GDPR (DSGVO)</h2>
+          <p class="panel-desc">Internes Register für regulatorische Bereitschaft und Datenhygiene (ohne externe Zertifizierung).</p>
+        </div>
+      </div>
+
+      <div class="thesis-callout">
+        <div>
+          <div class="thesis-metric">75% is unmeasured thesis, 0 clients.</div>
+          <div class="thesis-sub" style="margin-top: 6px;">
+            Status der Marktvalidierung: Arbeitsthese ohne Produktivmessung; keine aktiven kommerziellen Kunden. Keine formellen Konformitätszertifikate vorhanden.
+          </div>
+        </div>
+      </div>
+
+      <div class="compliance-cols">
+        <div class="comp-box">
+          <h3>
+            <span>Checkliste EU AI Act (Arbeitsstand)</span>
+            <span class="status-pill pill-standby">Ohne Zertifizierung</span>
+          </h3>
+          <ul class="check-list" id="ai-act-list"></ul>
+        </div>
+
+        <div class="comp-box">
+          <h3>
+            <span>Checkliste GDPR / DSGVO (Arbeitsstand)</span>
+            <span class="status-pill pill-standby">Ohne Zertifizierung</span>
+          </h3>
+          <ul class="check-list" id="gdpr-list"></ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p><strong>AI be My — Agentur Souveräner Agenten</strong> | Offline-Demoansicht (ausschließlich <code>DEMO_</code>-Datensätze).</p>
+    <p>Die vollständige Plattform AI be My besitzt ein eigenes Backend, einen Warteschlangen-Orchestrator und eine souveräne Datenbank. Diese Datei stellt keine Netzwerkverbindung her, verarbeitet keine personenbezogenen Daten und stellt kein kommerzielles Angebot dar.</p>
+  </footer>
+
+  <script>
+    // AUSSCHLIESSLICH DEMO_-DATEN (OFFLINE, OHNE API, OHNE PERSONENBEZOGENE DATEN)
+    const demoAgents = [
+      { id: "DEMO_1", role: "Flottenmanager", status: "active", task: "Orchestrierung der Slots 01–30", detail: "Koordination der Slot-Zuweisung 01–30 sowie Lastverteilung der Befehlswarteschlange zwischen den DEMO_-Knoten." },
+      { id: "DEMO_2", role: "Lead-Jäger", status: "active", task: "B2B-Nischensegmentierung (DEMO)", detail: "Vorläufige Klassifizierung öffentlicher Branchenprofile nach Kriterien der Datensouveränität." },
+      { id: "DEMO_3", role: "Builder", status: "active", task: "Warteschlangen-Konnektor-Gerüst", detail: "Generierung des Backend-Worker-Schemas zur Verarbeitung der Zustände pending/executing/done/failed." },
+      { id: "DEMO_4", role: "Agenturstimme", status: "standby", task: "Wartet auf Entwurfsfreigabe", detail: "Vorbereitung neutraler Informationsmitteilungen zur Architektur von AI be My." },
+      { id: "DEMO_5", role: "Recherche", status: "active", task: "Analyse der EU AI Act-Anforderungen", detail: "Zuordnung von Transparenzpflichten für Multi-Agenten-Systeme mit geringem und begrenztem Risiko." },
+      { id: "DEMO_6", role: "Mechaniker", status: "active", task: "Retry-Diagnose für failed", detail: "Überprüfung der Ursachen abgelehnter Aufgaben in der Warteschlange und Anpassung von Antwort-Timeouts." },
+      { id: "DEMO_7", role: "Tresor", status: "standby", task: "Token-Budget-Register DEMO", detail: "Überwachung der Verbrauchsgrenzen für Rechenressourcen in der Testumgebung." },
+      { id: "DEMO_8", role: "Flottenmanager", status: "standby", task: "Hochverfügbarkeitsreserve", detail: "Backup-Knoten bereit zur Übernahme der Koordination bei Überlastung von DEMO_1." },
+      { id: "DEMO_9", role: "Lead-Jäger", status: "standby", task: "Pause zwischen Stapeln", detail: "Wartet auf den nächsten Indexierungszyklus von Anfragen aus der Ideendatenbank DEMO_." },
+      { id: "DEMO_10", role: "Builder", status: "active", task: "Validierung der Schema-Migration", detail: "Konsistenztests der Tabellen für Befehlswarteschlange und Audit-Logs in der Backend-Datenbank." },
+      { id: "DEMO_11", role: "Agenturstimme", status: "standby", task: "Prüfung der Tonalitätskonsistenz", detail: "Überprüfung der Dokumentation auf das Fehlen unverifizierter Versprechen." },
+      { id: "DEMO_12", role: "Recherche", status: "active", task: "Überblick über Isolationsstandards", detail: "Vergleich von Self-Hosted-Architekturen für souveräne Kundeninstanzen." },
+      { id: "DEMO_13", role: "Mechaniker", status: "standby", task: "Container-Statuskontrolle", detail: "Passives Monitoring von Speichermetriken und Antwortzeiten lokaler Dienste." },
+      { id: "DEMO_14", role: "Tresor", status: "standby", task: "Limit-Zuweisung pro Agent", detail: "Aufrechterhaltung von Sicherheitsschwellen für Stapelverarbeitungen im Testmodus." },
+      { id: "DEMO_15", role: "Builder", status: "standby", task: "Puffer für Integrationstests", detail: "Wartet auf einen Auftrag aus der Befehlswarteschlange für das Berichtsexport-Modul." },
+      { id: "DEMO_16", role: "Recherche", status: "standby", task: "Indexierung von DEMO_-Notizen", detail: "Strukturierung von Hypothesen in der Ideendatenbank vor der Prioritätenprüfung." },
+      { id: "DEMO_17", role: "Mechaniker", status: "active", task: "Audit der DEMO_-Fehlerprotokolle", detail: "Analyse fehlgeschlagener Aufrufe in der Befehlswarteschlange und Markierung von Engpässen." }
+    ];
+
+    const demoCommands = [
+      { id: "DEMO_CMD_101", agent: "DEMO_1 (Flottenmanager)", title: "Synchronisierung des Status der 30 Flotten-Slots", detail: "Auslesen der Status aktiver und ruhender Knoten in der Backend-Datenbank.", status: "done", time: "10:12" },
+      { id: "DEMO_CMD_102", agent: "DEMO_3 (Builder)", title: "Validierung des Aufgabenwarteschlangen-Schemas", detail: "Prüfung der Indizes für Statusübergänge pending -> executing.", status: "executing", time: "10:18" },
+      { id: "DEMO_CMD_103", agent: "DEMO_5 (Recherche)", title: "Zusammenstellung der Transparenzartikel des EU AI Act", detail: "Extraktion der Anforderungen zur Kennzeichnung KI-generierter Inhalte.", status: "executing", time: "10:21" },
+      { id: "DEMO_CMD_104", agent: "DEMO_2 (Lead-Jäger)", title: "Klassifizierung von 15 hypothetischen DEMO_-Profilen", detail: "Abgleich der Kriterien für den Bedarf an souveräner On-Premise-Infrastruktur.", status: "pending", time: "10:25" },
+      { id: "DEMO_CMD_105", agent: "DEMO_6 (Mechaniker)", title: "Wiederholung der Aufgabe nach Zeitüberschreitung", detail: "Versuch der erneuten Verarbeitung des Pakets DEMO_BATCH_04.", status: "failed", time: "10:04" },
+      { id: "DEMO_CMD_106", agent: "DEMO_7 (Tresor)", title: "Neuberechnung der Ressourcen-Schwellenwerte DEMO_", detail: "Aktualisierung der Warngrenzen für die Testumgebung.", status: "done", time: "09:50" },
+      { id: "DEMO_CMD_107", agent: "DEMO_4 (Agenturstimme)", title: "Entwurf der Architekturbeschreibung der souveränen Agentur", detail: "Ausarbeitung eines Textes zur Erläuterung des Unterschieds zwischen Vorschau und Backend.", status: "pending", time: "10:29" },
+      { id: "DEMO_CMD_108", agent: "DEMO_17 (Mechaniker)", title: "Überprüfung der Integrität des Offline-Speicherstands", detail: "Test des Auslesens des DEMO_-Datenabbilds ohne externe Verbindung.", status: "failed", time: "09:41" }
+    ];
+
+    const demoIdeas = [
+      { id: "DEMO_IDEA_01", title: "Isolierter Speicherknoten pro Projekt", desc: "Getrennte Vektor- und relationale Datenbank für jede Bereitstellung, ohne Kontextteilung zwischen Instanzen.", prio: "P1", status: "Technische Prüfung", author: "DEMO_5 (Recherche)" },
+      { id: "DEMO_IDEA_02", title: "Audit-Modus für Agentenentscheidungen (Trace Log)", desc: "Speicherung des vollständigen Befehlsverlaufs im Backend für die Prüfung im Compliance Twin.", prio: "P1", status: "In Bau-Warteschlange", author: "DEMO_3 (Builder)" },
+      { id: "DEMO_IDEA_03", title: "Automatische Budgetbremse des Tresors", desc: "Pausieren von Aufgaben mit niedriger Priorität nach Erreichen eines definierten Ressourcenschwellenwerts.", prio: "P2", status: "Spezifikationsentwurf", author: "DEMO_7 (Tresor)" },
+      { id: "DEMO_IDEA_04", title: "Bereitstellungsvorlage für kleine Teams", desc: "Vereinfachte Startkonfiguration mit 5 Schlüsselrollen statt der vollständigen 30-Slot-Matrix.", prio: "P2", status: "Neue Idee", author: "DEMO_2 (Lead-Jäger)" },
+      { id: "DEMO_IDEA_05", title: "Export eines Status-Snapshots für den Offline-Modus", desc: "Generierung eines statischen HTML-Berichts aus dem aktuellen Datenbankzustand für die Offline-Ansicht.", prio: "P3", status: "DEMO-Prototyp", author: "DEMO_6 (Mechaniker)" },
+      { id: "DEMO_IDEA_06", title: "Glossar der souveränen Automatisierung", desc: "Vereinheitlichung der Benennung von Rollen und Status in technischer Dokumentation und Kommunikation.", prio: "P3", status: "Neue Idee", author: "DEMO_4 (Agenturstimme)" }
+    ];
+
+    const complianceData = {
+      aiAct: [
+        { title: "Kennzeichnung der Interaktion mit einem KI-System", note: "Sichtbarer Hinweis für Nutzer, dass sie mit einem KI-Agenten kommunizieren.", state: "Im UI umgesetzt", cls: "cs-ready" },
+        { title: "Menschliche Aufsicht (Human-in-the-Loop)", note: "Kritische Befehle erfordern vor der Ausführung die Freigabe durch einen Operator.", state: "Backend-Entwurf", cls: "cs-draft" },
+        { title: "Betriebsprotokoll-Register", note: "Speicherung der Aufgabenhistorie und Warteschlangenstatus in der Systemdatenbank.", state: "Backend-Entwurf", cls: "cs-draft" },
+        { title: "Bewertung der Risikoklassifizierung des Systems", note: "Interne Dokumentation in Arbeit — keine externe Zertifizierung.", state: "Zu bewerten", cls: "cs-pending" }
+      ],
+      gdpr: [
+        { title: "Datenminimierung in der Darstellungsschicht", note: "Der DEMO-Modus verwendet ausschließlich synthetische DEMO_-Kennungen.", state: "Umgesetzt", cls: "cs-ready" },
+        { title: "Isolierung der Backend-Datenbank", note: "Architekturvorgabe: Keine Übermittlung von Daten an unbefugte Dritte.", state: "Architekturvorgabe", cls: "cs-draft" },
+        { title: "Verzeichnis von Verarbeitungstätigkeiten (VVT)", note: "Dokumentvorlage wird vor dem Produktivstart vorbereitet.", state: "Zu bewerten", cls: "cs-pending" },
+        { title: "Verfahren zur Aufbewahrung und Löschung von Datensätzen", note: "Erfordert die Konfiguration von Aufbewahrungsrichtlinien in der Zieldatenbank.", state: "Zu bewerten", cls: "cs-pending" }
+      ]
+    };
+
+    // RENDER FLEET (30 SLOTS)
+    function renderFleet() {
+      const grid = document.getElementById("fleet-grid");
+      grid.innerHTML = "";
+
+      let activeCount = 0;
+      let standbyCount = 0;
+      let emptyCount = 0;
+
+      for (let i = 1; i <= 30; i++) {
+        const slotNum = String(i).padStart(2, "0");
+        const agent = demoAgents[i - 1];
+        const card = document.createElement("div");
+
+        if (agent) {
+          if (agent.status === "active") activeCount++;
+          else standbyCount++;
+
+          const isAct = agent.status === "active";
+          card.className = `slot-card ${isAct ? "state-active" : "state-standby"}`;
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
+          card.innerHTML = `
+            <div>
+              <div class="slot-top">
+                <span class="slot-num">SLOT ${slotNum}</span>
+                <span class="status-pill ${isAct ? "pill-active" : "pill-standby"}">
+                  ${isAct ? "Gespräch" : "Standby"}
+                </span>
+              </div>
+              <div class="agent-id">${agent.id}</div>
+              <div class="agent-role">${agent.role}</div>
+            </div>
+            <div class="agent-task" title="${agent.task}">${agent.task}</div>
+          `;
+
+          const selectAgent = () => {
+            document.getElementById("insp-title").textContent = `${agent.id} (Slot ${slotNum}) — ${agent.role}`;
+            const statusEl = document.getElementById("insp-status");
+            statusEl.textContent = isAct ? "Aktives Gespräch" : "Standby-Modus";
+            statusEl.className = `status-pill ${isAct ? "pill-active" : "pill-standby"}`;
+            document.getElementById("insp-desc").textContent = agent.detail;
+          };
+
+          card.addEventListener("click", selectAgent);
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectAgent();
+            }
+          });
+        } else {
+          emptyCount++;
+          card.className = "slot-card state-empty";
+          card.innerHTML = `
+            <div class="slot-top">
+              <span class="slot-num">SLOT ${slotNum}</span>
+              <span class="status-pill pill-empty">Frei</span>
+            </div>
+            <div class="empty-center">
+              <span class="empty-x" aria-label="Freier Slot">✕</span>
+              <span class="empty-label">Kein Agent</span>
+            </div>
+          `;
+        }
+
+        grid.appendChild(card);
+      }
+
+      document.getElementById("count-active").textContent = activeCount;
+      document.getElementById("count-standby").textContent = standbyCount;
+      document.getElementById("count-empty").textContent = emptyCount;
+    }
+
+    // RENDER COMMAND QUEUE
+    function renderQueue(filter = "all") {
+      const list = document.getElementById("queue-list");
+      list.innerHTML = "";
+
+      const filtered = filter === "all"
+        ? demoCommands
+        : demoCommands.filter(c => c.status === filter);
+
+      filtered.forEach(cmd => {
+        const item = document.createElement("div");
+        item.className = "cmd-card";
+        item.innerHTML = `
+          <div class="cmd-main">
+            <div class="cmd-top">
+              <span class="cmd-id">${cmd.id}</span>
+              <span class="cmd-agent">${cmd.agent}</span>
+            </div>
+            <div class="cmd-title">${cmd.title}</div>
+            <div class="cmd-detail">${cmd.detail}</div>
+          </div>
+          <div class="cmd-status-wrap">
+            <span class="cmd-time">${cmd.time}</span>
+            <span class="badge-status st-${cmd.status}">${cmd.status}</span>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    // RENDER IDEA BANK
+    function renderIdeas(prioFilter = "all") {
+      const grid = document.getElementById("ideas-grid");
+      grid.innerHTML = "";
+
+      const filtered = prioFilter === "all"
+        ? demoIdeas
+        : demoIdeas.filter(i => i.prio === prioFilter);
+
+      filtered.forEach(idea => {
+        const prioCls = idea.prio === "P1" ? "prio-p1" : idea.prio === "P2" ? "prio-p2" : "prio-p3";
+        const card = document.createElement("article");
+        card.className = "idea-card";
+        card.innerHTML = `
+          <div>
+            <div class="idea-badges">
+              <span class="prio-badge ${prioCls}">${idea.prio}</span>
+              <span class="idea-status">${idea.status}</span>
+            </div>
+            <h3 class="idea-title">${idea.title}</h3>
+            <p class="idea-desc">${idea.desc}</p>
+          </div>
+          <div class="idea-footer">
+            <span>ID: ${idea.id}</span>
+            <span>Quelle: ${idea.author}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // RENDER COMPLIANCE TWIN
+    function renderCompliance() {
+      const aiList = document.getElementById("ai-act-list");
+      const gdprList = document.getElementById("gdpr-list");
+
+      complianceData.aiAct.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "check-item";
+        li.innerHTML = `
+          <div>
+            <div class="check-text">${item.title}</div>
+            <div class="check-note">${item.note}</div>
+          </div>
+          <span class="check-state ${item.cls}">${item.state}</span>
+        `;
+        aiList.appendChild(li);
+      });
+
+      complianceData.gdpr.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "check-item";
+        li.innerHTML = `
+          <div>
+            <div class="check-text">${item.title}</div>
+            <div class="check-note">${item.note}</div>
+          </div>
+          <span class="check-state ${item.cls}">${item.state}</span>
+        `;
+        gdprList.appendChild(li);
+      });
+    }
+
+    // TABS & FILTERS INTERACTIVITY
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        document.getElementById(`view-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("#queue-filters .filter-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#queue-filters .filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        renderQueue(chip.dataset.filter);
+      });
+    });
+
+    document.querySelectorAll("#idea-filters .filter-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#idea-filters .filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        renderIdeas(chip.dataset.prio);
+      });
+    });
+
+    // INIT
+    renderFleet();
+    renderQueue();
+    renderIdeas();
+    renderCompliance();
+  </script>
+</body>
+</html>
